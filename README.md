@@ -1,326 +1,122 @@
-Welcome to your new TanStack app!
+# Tipsy
 
-# Getting Started
+A tips & tutorials repository built with TanStack Start, using Baserow as a headless CMS.
 
-To run this application:
+## Getting Started
 
 ```bash
 bun install
-bun --bun run start
+bun run dev
 ```
 
-# Building For Production
+The app will be available at http://localhost:3000
 
-To build this application for production:
+## Environment Variables
+
+Create a `.env` file with:
+
+```env
+# Baserow (required)
+BASEROW_TOKEN=your_baserow_token
+BASEROW_DB=your_database_id
+TIPS_TABLE_ID=your_tips_table_id
+
+# Admin Auth (required for /admin)
+ADMIN_PASSWORD=your_admin_password
+SESSION_SECRET=a_random_32_character_string
+```
+
+## Baserow Setup
+
+This project uses [Baserow](https://baserow.io) as a headless CMS for content management.
+
+### Tips Table Structure
+
+Create a table named `tips` with the following fields:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| title | Single line text | Tip title |
+| excerpt | Long text | Short summary |
+| content | Long text | Full content (markdown) |
+| slug | Single line text | URL identifier |
+| URL | URL | External resource link |
+| category | Multiple select | Categories (e.g., category-1, dev, design) |
+| tags | Multiple select | Tags for the tip |
+| likes | Number | Like count |
+| published_at | Date | Publication date |
+| cover_image | URL | Cover image URL |
+
+### Getting Your Token
+
+1. Go to Baserow → Settings → Database tokens
+2. Create a new token with read/write access to your tables
+3. Copy the token to your `.env` file
+
+## Admin Panel
+
+Access the admin panel at `/admin/login`. Use the password defined in `ADMIN_PASSWORD`.
+
+Features:
+- View all tips
+- Create new tips
+- Edit existing tips
+- Delete tips
+
+## Building For Production
 
 ```bash
-bun --bun run build
+bun run build
 ```
 
-## Testing
-
-This project uses [Vitest](https://vitest.dev/) for testing. You can run the tests with:
+## Scripts
 
 ```bash
-bun --bun run test
+bun run dev          # Start dev server
+bun run build        # Build for production
+bun run preview      # Preview production build
+bun run test         # Run tests with Vitest
+bun run lint         # Lint with Biome
+bun run format       # Format with Biome
+bun run check        # Full Biome check
 ```
 
-## Styling
+## Tech Stack
 
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
+- **Framework**: [TanStack Start](https://tanstack.com/start)
+- **Routing**: [TanStack Router](https://tanstack.com/router) (file-based)
+- **CMS**: [Baserow](https://baserow.io) (REST API)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com) v4
+- **UI**: [shadcn/ui](https://ui.shadcn.com)
+- **Testing**: [Vitest](https://vitest.dev)
+- **Linting**: [Biome](https://biomejs.dev)
 
-
-## Linting & Formatting
-
-This project uses [Biome](https://biomejs.dev/) for linting and formatting. The following scripts are available:
-
-
-```bash
-bun --bun run lint
-bun --bun run format
-bun --bun run check
-```
-
-
-## Shadcn
-
-Add components using the latest version of [Shadcn](https://ui.shadcn.com/).
+## Adding shadcn Components
 
 ```bash
 bunx shadcn@latest add button
 ```
 
+## File Structure
 
-## Setting up Strapi
-
-The current setup shows an example of how to use Strapi with an articles collection which is part of the example structure & data.
-
-- Create a local running copy of the strapi admin
-
-```bash
-bunx create-strapi@latest my-strapi-project
-cd my-strapi-project
-bun dev
 ```
-
-- Login and publish the example articles to see them on the strapi demo page.
-- Set the `VITE_STRAPI_URL` environment variable in your `.env.local`. (For local it should be http://localhost:1337/api)
-
-
-
-## Routing
-This project uses [TanStack Router](https://tanstack.com/router). The initial setup is a file based router. Which means that the routes are managed as files in `src/routes`.
-
-### Adding A Route
-
-To add a new route to your application just add another a new file in the `./src/routes` directory.
-
-TanStack will automatically generate the content of the route file for you.
-
-Now that you have two routes you can use a `Link` component to navigate between them.
-
-### Adding Links
-
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
-
-```tsx
-import { Link } from "@tanstack/react-router";
+src/
+├── lib/
+│   ├── baserow/          # Baserow API client and server functions
+│   │   ├── client.ts     # HTTP client
+│   │   ├── types.ts      # TypeScript types
+│   │   ├── tips.ts       # Tips CRUD operations
+│   │   └── categories.ts # Category definitions
+│   └── auth/
+│       └── session.ts    # Admin session management
+├── routes/
+│   ├── __root.tsx        # Root layout
+│   ├── index.tsx         # Home page
+│   └── admin/            # Admin routes
+│       ├── index.tsx     # Dashboard
+│       ├── login.tsx     # Login page
+│       ├── tips.new.tsx  # Create tip
+│       └── tips.$id.tsx  # Edit tip
+└── components/
+    └── Header.tsx        # Site header
 ```
-
-Then anywhere in your JSX you can use it like so:
-
-```tsx
-<Link to="/about">About</Link>
-```
-
-This will create a link that will navigate to the `/about` route.
-
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
-
-### Using A Layout
-
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you use the `<Outlet />` component.
-
-Here is an example layout that includes a header:
-
-```tsx
-import { Outlet, createRootRoute } from '@tanstack/react-router'
-import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
-
-import { Link } from "@tanstack/react-router";
-
-export const Route = createRootRoute({
-  component: () => (
-    <>
-      <header>
-        <nav>
-          <Link to="/">Home</Link>
-          <Link to="/about">About</Link>
-        </nav>
-      </header>
-      <Outlet />
-      <TanStackRouterDevtools />
-    </>
-  ),
-})
-```
-
-The `<TanStackRouterDevtools />` component is not required so you can remove it if you don't want it in your layout.
-
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
-
-
-## Data Fetching
-
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
-
-For example:
-
-```tsx
-const peopleRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/people",
-  loader: async () => {
-    const response = await fetch("https://swapi.dev/api/people");
-    return response.json() as Promise<{
-      results: {
-        name: string;
-      }[];
-    }>;
-  },
-  component: () => {
-    const data = peopleRoute.useLoaderData();
-    return (
-      <ul>
-        {data.results.map((person) => (
-          <li key={person.name}>{person.name}</li>
-        ))}
-      </ul>
-    );
-  },
-});
-```
-
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
-
-### React-Query
-
-React-Query is an excellent addition or alternative to route loading and integrating it into you application is a breeze.
-
-First add your dependencies:
-
-```bash
-bun install @tanstack/react-query @tanstack/react-query-devtools
-```
-
-Next we'll need to create a query client and provider. We recommend putting those in `main.tsx`.
-
-```tsx
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-
-// ...
-
-const queryClient = new QueryClient();
-
-// ...
-
-if (!rootElement.innerHTML) {
-  const root = ReactDOM.createRoot(rootElement);
-
-  root.render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
-  );
-}
-```
-
-You can also add TanStack Query Devtools to the root route (optional).
-
-```tsx
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-
-const rootRoute = createRootRoute({
-  component: () => (
-    <>
-      <Outlet />
-      <ReactQueryDevtools buttonPosition="top-right" />
-      <TanStackRouterDevtools />
-    </>
-  ),
-});
-```
-
-Now you can use `useQuery` to fetch your data.
-
-```tsx
-import { useQuery } from "@tanstack/react-query";
-
-import "./App.css";
-
-function App() {
-  const { data } = useQuery({
-    queryKey: ["people"],
-    queryFn: () =>
-      fetch("https://swapi.dev/api/people")
-        .then((res) => res.json())
-        .then((data) => data.results as { name: string }[]),
-    initialData: [],
-  });
-
-  return (
-    <div>
-      <ul>
-        {data.map((person) => (
-          <li key={person.name}>{person.name}</li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-export default App;
-```
-
-You can find out everything you need to know on how to use React-Query in the [React-Query documentation](https://tanstack.com/query/latest/docs/framework/react/overview).
-
-## State Management
-
-Another common requirement for React applications is state management. There are many options for state management in React. TanStack Store provides a great starting point for your project.
-
-First you need to add TanStack Store as a dependency:
-
-```bash
-bun install @tanstack/store
-```
-
-Now let's create a simple counter in the `src/App.tsx` file as a demonstration.
-
-```tsx
-import { useStore } from "@tanstack/react-store";
-import { Store } from "@tanstack/store";
-import "./App.css";
-
-const countStore = new Store(0);
-
-function App() {
-  const count = useStore(countStore);
-  return (
-    <div>
-      <button onClick={() => countStore.setState((n) => n + 1)}>
-        Increment - {count}
-      </button>
-    </div>
-  );
-}
-
-export default App;
-```
-
-One of the many nice features of TanStack Store is the ability to derive state from other state. That derived state will update when the base state updates.
-
-Let's check this out by doubling the count using derived state.
-
-```tsx
-import { useStore } from "@tanstack/react-store";
-import { Store, Derived } from "@tanstack/store";
-import "./App.css";
-
-const countStore = new Store(0);
-
-const doubledStore = new Derived({
-  fn: () => countStore.state * 2,
-  deps: [countStore],
-});
-doubledStore.mount();
-
-function App() {
-  const count = useStore(countStore);
-  const doubledCount = useStore(doubledStore);
-
-  return (
-    <div>
-      <button onClick={() => countStore.setState((n) => n + 1)}>
-        Increment - {count}
-      </button>
-      <div>Doubled - {doubledCount}</div>
-    </div>
-  );
-}
-
-export default App;
-```
-
-We use the `Derived` class to create a new store that is derived from another store. The `Derived` class has a `mount` method that will start the derived store updating.
-
-Once we've created the derived store we can use it in the `App` component just like we would any other store using the `useStore` hook.
-
-You can find out everything you need to know on how to use TanStack Store in the [TanStack Store documentation](https://tanstack.com/store/latest).
-
-# Demo files
-
-Files prefixed with `demo` can be safely deleted. They are there to provide a starting point for you to play around with the features you've installed.
-
-# Learn More
-
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).

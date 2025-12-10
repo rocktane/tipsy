@@ -10,33 +10,84 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminLoginRouteImport } from './routes/admin/login'
+import { Route as AdminTipsNewRouteImport } from './routes/admin/tips.new'
+import { Route as AdminTipsIdRouteImport } from './routes/admin/tips.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin/login',
+  path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminTipsNewRoute = AdminTipsNewRouteImport.update({
+  id: '/admin/tips/new',
+  path: '/admin/tips/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminTipsIdRoute = AdminTipsIdRouteImport.update({
+  id: '/admin/tips/$id',
+  path: '/admin/tips/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin': typeof AdminIndexRoute
+  '/admin/tips/$id': typeof AdminTipsIdRoute
+  '/admin/tips/new': typeof AdminTipsNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin': typeof AdminIndexRoute
+  '/admin/tips/$id': typeof AdminTipsIdRoute
+  '/admin/tips/new': typeof AdminTipsNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin/login': typeof AdminLoginRoute
+  '/admin/': typeof AdminIndexRoute
+  '/admin/tips/$id': typeof AdminTipsIdRoute
+  '/admin/tips/new': typeof AdminTipsNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admin/login'
+    | '/admin'
+    | '/admin/tips/$id'
+    | '/admin/tips/new'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/admin/login' | '/admin' | '/admin/tips/$id' | '/admin/tips/new'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin/login'
+    | '/admin/'
+    | '/admin/tips/$id'
+    | '/admin/tips/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminLoginRoute: typeof AdminLoginRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminTipsIdRoute: typeof AdminTipsIdRoute
+  AdminTipsNewRoute: typeof AdminTipsNewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +99,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/tips/new': {
+      id: '/admin/tips/new'
+      path: '/admin/tips/new'
+      fullPath: '/admin/tips/new'
+      preLoaderRoute: typeof AdminTipsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/tips/$id': {
+      id: '/admin/tips/$id'
+      path: '/admin/tips/$id'
+      fullPath: '/admin/tips/$id'
+      preLoaderRoute: typeof AdminTipsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminLoginRoute: AdminLoginRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminTipsIdRoute: AdminTipsIdRoute,
+  AdminTipsNewRoute: AdminTipsNewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
